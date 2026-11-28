@@ -4,9 +4,7 @@ on:
   push:
     branches: [main, master]
     tags: ["v*"]
-  pull_request:
-    branches: [main, master]
-  workflow_dispatch:
+    workflow_dispatch:
     inputs:
       build_debug:
         description: Build the installable Debug APK
