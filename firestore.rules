@@ -1,0 +1,337 @@
+rules_version = '2';
+service cloud.firestore {
+  match /databases/{database}/documents {
+    // Global default-deny safety net
+    match /{document=**} {
+      allow read, write: if false;
+    }
+
+    function isSignedIn() {
+      return request.auth != null;
+    }
+
+    function isValidId(id) {
+      return id is string && id.size() >= 1 && id.size() <= 128 && id.matches('^[a-zA-Z0-9_\\-]+$');
+    }
+
+    function incoming() {
+      return request.resource.data;
+    }
+
+    function existing() {
+      return resource.data;
+    }
+
+    function hasVerifiedEmail() {
+      return isSignedIn() &&
+             request.auth.token.email is string &&
+             request.auth.token.email_verified == true;
+    }
+
+    function isValidAdminEmailId(id) {
+      return id is string &&
+             id.size() >= 3 &&
+             id.size() <= 200 &&
+             id.matches('^[a-z0-9._%+\\-]+@[a-z0-9.\\-]+\\.[a-z]{2,}$');
+    }
+
+    function isAdmin() {
+      return isSignedIn() && (
+        exists(/databases/$(database)/documents/admins/$(request.auth.uid)) ||
+        (hasVerifiedEmail() && (
+          request.auth.token.email.lower() == 'amireztaheri@gmail.com' ||
+          exists(/databases/$(database)/documents/admin_emails/$(request.auth.token.email.lower()))
+        ))
+      );
+    }
+
+    function isValidAdminEmailRecord(data, adminEmail) {
+      return data.email is string &&
+             data.email == adminEmail &&
+             data.role is string && data.role.size() >= 1 && data.role.size() <= 40 &&
+             data.addedByUid is string && data.addedByUid.size() >= 1 && data.addedByUid.size() <= 128 &&
+             data.addedByEmail is string && data.addedByEmail.size() <= 200 &&
+             data.createdAt is timestamp && data.createdAt <= request.time &&
+             data.updatedAt is timestamp && data.updatedAt <= request.time;
+    }
+
+    function isValidUserAccount(data, userId) {
+      return data.userId is string &&
+             data.userId == userId &&
+             data.displayName is string && data.displayName.size() <= 120 &&
+             (!('email' in data) || (data.email is string && data.email.size() <= 200)) &&
+             (!('lastSyncedAt' in data) || (data.lastSyncedAt is timestamp && data.lastSyncedAt <= request.time)) &&
+             data.createdAt is timestamp && data.createdAt <= request.time &&
+             data.updatedAt is timestamp && data.updatedAt <= request.time;
+    }
+
+    function isValidCloudProfile(data, ownerUid) {
+      return data.userId is string &&
+             data.userId == ownerUid &&
+             data.name is string && data.name.size() >= 1 && data.name.size() <= 120 &&
+             data.serverAddress is string && data.serverAddress.size() >= 1 && data.serverAddress.size() <= 255 &&
+             data.serverPort is int && data.serverPort >= 1 && data.serverPort <= 65535 &&
+             data.protocol is string && data.protocol.size() >= 1 && data.protocol.size() <= 30 &&
+             data.transport is string && data.transport.size() >= 1 && data.transport.size() <= 30 &&
+             data.security is string && data.security.size() >= 1 && data.security.size() <= 30 &&
+             data.rawShareLink is string && data.rawShareLink.size() <= 8192 &&
+             (!('subscriptionId' in data) || (data.subscriptionId is string && data.subscriptionId.size() >= 1 && data.subscriptionId.size() <= 128)) &&
+             data.favorite is bool &&
+             data.countryCode is string && data.countryCode.size() <= 16 &&
+             data.sortOrder is int && data.sortOrder >= 0 && data.sortOrder <= 1000000 &&
+             data.createdAt is timestamp && data.createdAt <= request.time &&
+             data.updatedAt is timestamp && data.updatedAt <= request.time;
+    }
+
+    function isValidCloudSubscription(data, ownerUid) {
+      return data.userId is string &&
+             data.userId == ownerUid &&
+             data.name is string && data.name.size() >= 1 && data.name.size() <= 120 &&
+             data.url is string && data.url.size() >= 1 && data.url.size() <= 2048 &&
+             data.enabled is bool &&
+             data.autoUpdate is bool &&
+             data.createdAt is timestamp && data.createdAt <= request.time &&
+             data.updatedAt is timestamp && data.updatedAt <= request.time;
+    }
+
+    function isValidEmailGrant(data) {
+      return data.targetEmail is string && data.targetEmail.size() >= 3 && data.targetEmail.size() <= 200 &&
+             data.grantType in ['PROFILE', 'SUBSCRIPTION'] &&
+             data.title is string && data.title.size() >= 1 && data.title.size() <= 120 &&
+             data.payload is string && data.payload.size() >= 1 && data.payload.size() <= 8192 &&
+             data.createdByUid is string && data.createdByUid.size() >= 1 && data.createdByUid.size() <= 128 &&
+             data.createdByEmail is string && data.createdByEmail.size() <= 200 &&
+             (!('claimedByUid' in data) || (data.claimedByUid is string && data.claimedByUid.size() >= 1 && data.claimedByUid.size() <= 128)) &&
+             data.claimed is bool &&
+             data.createdAt is timestamp && data.createdAt <= request.time &&
+             data.updatedAt is timestamp && data.updatedAt <= request.time;
+    }
+
+    function isValidLicense(data) {
+      return data.code is string && data.code.size() >= 4 && data.code.size() <= 64 &&
+             data.title is string && data.title.size() >= 1 && data.title.size() <= 120 &&
+             data.grantType in ['SUBSCRIPTION', 'PROFILE'] &&
+             data.payload is string && data.payload.size() >= 1 && data.payload.size() <= 8192 &&
+             (!('panelId' in data) || (data.panelId is string && data.panelId.size() <= 128)) &&
+             (!('panelName' in data) || (data.panelName is string && data.panelName.size() <= 120)) &&
+             (!('panelType' in data) || (data.panelType is string && data.panelType.size() <= 40)) &&
+             (!('panelUsername' in data) || (data.panelUsername is string && data.panelUsername.size() <= 120)) &&
+             data.trafficLimitBytes is int && data.trafficLimitBytes >= 0 &&
+             data.durationDays is int && data.durationDays >= 0 && data.durationDays <= 36500 &&
+             data.expireAtMs is int && data.expireAtMs >= 0 &&
+             data.maxDevices is int && data.maxDevices >= 0 && data.maxDevices <= 50 &&
+             data.boundDeviceIds is list && data.boundDeviceIds.size() <= 50 &&
+             data.claimedByUids is list && data.claimedByUids.size() <= 50 &&
+             data.revoked is bool &&
+             data.createdByUid is string && data.createdByUid.size() >= 1 && data.createdByUid.size() <= 128 &&
+             (!('createdByEmail' in data) || (data.createdByEmail is string && data.createdByEmail.size() <= 200)) &&
+             data.createdAt is timestamp && data.createdAt <= request.time &&
+             data.updatedAt is timestamp && data.updatedAt <= request.time;
+    }
+
+    match /admins/{adminUid} {
+      allow get: if isSignedIn() && request.auth.uid == adminUid;
+      allow list, create, update, delete: if false;
+    }
+
+    match /admin_emails/{adminEmail} {
+      allow get: if isSignedIn() && isValidAdminEmailId(adminEmail) && (
+        isAdmin() || (hasVerifiedEmail() && request.auth.token.email.lower() == adminEmail)
+      );
+      allow list: if isAdmin();
+
+      allow create: if isAdmin() &&
+                       isValidAdminEmailId(adminEmail) &&
+                       incoming().keys().hasAll([
+                         'email', 'role', 'addedByUid', 'addedByEmail', 'createdAt', 'updatedAt'
+                       ]) &&
+                       incoming().keys().hasOnly([
+                         'email', 'role', 'addedByUid', 'addedByEmail', 'createdAt', 'updatedAt'
+                       ]) &&
+                       isValidAdminEmailRecord(incoming(), adminEmail) &&
+                       incoming().addedByUid == request.auth.uid;
+
+      allow update: if isAdmin() &&
+                       isValidAdminEmailId(adminEmail) &&
+                       isValidAdminEmailRecord(incoming(), adminEmail) &&
+                       incoming().email == existing().email &&
+                       incoming().createdAt == existing().createdAt &&
+                       incoming().diff(existing()).affectedKeys().hasOnly(['role', 'updatedAt']);
+
+      allow delete: if isAdmin() &&
+                       isValidAdminEmailId(adminEmail) &&
+                       adminEmail != 'amireztaheri@gmail.com';
+    }
+
+    match /admin_panels/{panelId} {
+      allow get, list, create, update, delete: if isAdmin() && isValidId(panelId);
+    }
+
+    match /admin_settings/{settingId} {
+      allow get, list, create, update, delete: if isAdmin() && isValidId(settingId);
+    }
+
+    match /licenses/{licenseId} {
+      allow list: if isAdmin();
+      allow get: if isSignedIn() && isValidId(licenseId);
+
+      allow create: if isAdmin() &&
+                       isValidId(licenseId) &&
+                       incoming().keys().hasAll([
+                         'code', 'title', 'grantType', 'payload',
+                         'trafficLimitBytes', 'durationDays', 'expireAtMs', 'maxDevices',
+                         'boundDeviceIds', 'claimedByUids', 'revoked', 'createdByUid',
+                         'createdAt', 'updatedAt'
+                       ]) &&
+                       isValidLicense(incoming()) &&
+                       incoming().createdByUid == request.auth.uid;
+
+      allow update: if isSignedIn() &&
+                       isValidId(licenseId) &&
+                       isValidLicense(incoming()) &&
+                       incoming().createdAt == existing().createdAt &&
+                       incoming().createdByUid == existing().createdByUid &&
+                       incoming().code == existing().code &&
+                       (
+                         (isAdmin() && incoming().diff(existing()).affectedKeys().hasOnly([
+                           'title', 'grantType', 'payload', 'panelId', 'panelName', 'panelType',
+                           'panelUsername', 'trafficLimitBytes', 'durationDays', 'expireAtMs',
+                           'maxDevices', 'boundDeviceIds', 'claimedByUids', 'revoked', 'updatedAt'
+                         ])) ||
+                         (!existing().revoked &&
+                          incoming().revoked == false &&
+                          incoming().diff(existing()).affectedKeys().hasOnly(['boundDeviceIds', 'claimedByUids', 'updatedAt']) &&
+                          incoming().boundDeviceIds.hasAll(existing().boundDeviceIds) &&
+                          incoming().claimedByUids.hasAll(existing().claimedByUids) &&
+                          (existing().maxDevices == 0 || incoming().boundDeviceIds.size() <= existing().maxDevices))
+                       );
+
+      allow delete: if isAdmin() && isValidId(licenseId);
+    }
+
+    match /email_grants/{grantId} {
+      allow list: if isAdmin() || (hasVerifiedEmail() && existing().targetEmail == request.auth.token.email.lower());
+      allow get: if isSignedIn() && isValidId(grantId) && (
+        isAdmin() || (hasVerifiedEmail() && existing().targetEmail == request.auth.token.email.lower())
+      );
+
+      allow create: if isAdmin() &&
+                       isValidId(grantId) &&
+                       incoming().keys().hasAll([
+                         'targetEmail', 'grantType', 'title', 'payload',
+                         'createdByUid', 'createdByEmail', 'claimed', 'createdAt', 'updatedAt'
+                       ]) &&
+                       incoming().keys().hasOnly([
+                         'targetEmail', 'grantType', 'title', 'payload',
+                         'createdByUid', 'createdByEmail', 'claimedByUid', 'claimed', 'createdAt', 'updatedAt'
+                       ]) &&
+                       isValidEmailGrant(incoming()) &&
+                       incoming().createdByUid == request.auth.uid;
+
+      allow update: if isSignedIn() &&
+                       isValidId(grantId) &&
+                       isValidEmailGrant(incoming()) &&
+                       incoming().createdAt == existing().createdAt &&
+                       incoming().createdByUid == existing().createdByUid &&
+                       incoming().targetEmail == existing().targetEmail &&
+                       (
+                         (isAdmin() && incoming().diff(existing()).affectedKeys().hasOnly([
+                           'grantType', 'title', 'payload', 'claimed', 'claimedByUid', 'updatedAt'
+                         ])) ||
+                         (hasVerifiedEmail() &&
+                          existing().targetEmail == request.auth.token.email.lower() &&
+                          incoming().claimed == true &&
+                          'claimedByUid' in incoming() &&
+                          incoming().claimedByUid == request.auth.uid &&
+                          incoming().diff(existing()).affectedKeys().hasOnly(['claimed', 'claimedByUid', 'updatedAt']))
+                       );
+
+      allow delete: if isAdmin() && isValidId(grantId);
+    }
+
+    match /users/{userId} {
+      allow get: if isSignedIn() && (request.auth.uid == userId || isAdmin());
+      allow list: if isAdmin();
+
+      allow create: if isSignedIn() &&
+                       isValidId(userId) &&
+                       request.auth.uid == userId &&
+                       incoming().keys().hasAll(['userId', 'displayName', 'createdAt', 'updatedAt']) &&
+                       incoming().keys().hasOnly(['userId', 'displayName', 'email', 'lastSyncedAt', 'createdAt', 'updatedAt']) &&
+                       isValidUserAccount(incoming(), userId);
+
+      allow update: if isSignedIn() &&
+                       isValidId(userId) &&
+                       request.auth.uid == userId &&
+                       isValidUserAccount(incoming(), userId) &&
+                       incoming().userId == existing().userId &&
+                       incoming().createdAt == existing().createdAt &&
+                       incoming().diff(existing()).affectedKeys().hasOnly(['displayName', 'email', 'lastSyncedAt', 'updatedAt']);
+
+      allow delete: if isSignedIn() && isValidId(userId) && (request.auth.uid == userId || isAdmin());
+
+      match /synced_profiles/{profileId} {
+        allow list: if isSignedIn() && (request.auth.uid == userId || isAdmin());
+        allow get, delete: if isSignedIn() && isValidId(userId) && isValidId(profileId) && (request.auth.uid == userId || isAdmin());
+
+        allow create: if isSignedIn() &&
+                         isValidId(userId) &&
+                         isValidId(profileId) &&
+                         (request.auth.uid == userId || isAdmin()) &&
+                         incoming().keys().hasAll([
+                           'userId', 'name', 'serverAddress', 'serverPort',
+                           'protocol', 'transport', 'security', 'rawShareLink',
+                           'favorite', 'countryCode', 'sortOrder', 'createdAt', 'updatedAt'
+                         ]) &&
+                         incoming().keys().hasOnly([
+                           'userId', 'name', 'serverAddress', 'serverPort',
+                           'protocol', 'transport', 'security', 'rawShareLink',
+                           'subscriptionId', 'favorite', 'countryCode', 'sortOrder',
+                           'createdAt', 'updatedAt'
+                         ]) &&
+                         isValidCloudProfile(incoming(), userId);
+
+        allow update: if isSignedIn() &&
+                         isValidId(userId) &&
+                         isValidId(profileId) &&
+                         (request.auth.uid == userId || isAdmin()) &&
+                         isValidCloudProfile(incoming(), userId) &&
+                         incoming().userId == existing().userId &&
+                         incoming().createdAt == existing().createdAt &&
+                         incoming().diff(existing()).affectedKeys().hasOnly([
+                           'name', 'serverAddress', 'serverPort', 'protocol',
+                           'transport', 'security', 'rawShareLink', 'subscriptionId',
+                           'favorite', 'countryCode', 'sortOrder', 'updatedAt'
+                         ]);
+      }
+
+      match /synced_subscriptions/{subId} {
+        allow list: if isSignedIn() && (request.auth.uid == userId || isAdmin());
+        allow get, delete: if isSignedIn() && isValidId(userId) && isValidId(subId) && (request.auth.uid == userId || isAdmin());
+
+        allow create: if isSignedIn() &&
+                         isValidId(userId) &&
+                         isValidId(subId) &&
+                         (request.auth.uid == userId || isAdmin()) &&
+                         incoming().keys().hasAll([
+                           'userId', 'name', 'url', 'enabled', 'autoUpdate', 'createdAt', 'updatedAt'
+                         ]) &&
+                         incoming().keys().hasOnly([
+                           'userId', 'name', 'url', 'enabled', 'autoUpdate', 'createdAt', 'updatedAt'
+                         ]) &&
+                         isValidCloudSubscription(incoming(), userId);
+
+        allow update: if isSignedIn() &&
+                         isValidId(userId) &&
+                         isValidId(subId) &&
+                         (request.auth.uid == userId || isAdmin()) &&
+                         isValidCloudSubscription(incoming(), userId) &&
+                         incoming().userId == existing().userId &&
+                         incoming().createdAt == existing().createdAt &&
+                         incoming().diff(existing()).affectedKeys().hasOnly([
+                           'name', 'url', 'enabled', 'autoUpdate', 'updatedAt'
+                         ]);
+      }
+    }
+  }
+}

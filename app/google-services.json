@@ -1,0 +1,71 @@
+{
+  "project_info": {
+    "project_number": "271266845148",
+    "project_id": "gemeni-api-key-470402",
+    "storage_bucket": "gemeni-api-key-470402.firebasestorage.app"
+  },
+  "client": [
+    {
+      "client_info": {
+        "mobilesdk_app_id": "1:271266845148:android:122d34f8a75d019efa3f19",
+        "android_client_info": {
+          "package_name": "com.aistudio.orcaclient.nkpq"
+        }
+      },
+      "oauth_client": [
+        {
+          "client_id": "271266845148-3ln0kql0e1ukbu8lrp3om50jaurci4av.apps.googleusercontent.com",
+          "client_type": 1,
+          "android_info": {
+            "package_name": "com.aistudio.orcaclient.nkpq",
+            "certificate_hash": "16fee9f1113ec175ecaa30f444fc4db5e147a3ef"
+          }
+        },
+        {
+          "client_id": "271266845148-fd00ecjragk6mr7otje3q17leuqjuoki.apps.googleusercontent.com",
+          "client_type": 1,
+          "android_info": {
+            "package_name": "com.aistudio.orcaclient.nkpq",
+            "certificate_hash": "3d6984fa30d3a56368a43b2ce4c69020b8242ec7"
+          }
+        },
+        {
+          "client_id": "271266845148-rai29fcd64uv4df6c4116oi696frstpc.apps.googleusercontent.com",
+          "client_type": 1,
+          "android_info": {
+            "package_name": "com.aistudio.orcaclient.nkpq",
+            "certificate_hash": "be060812b3383a2ba60cdf8f9a8b419228f86a86"
+          }
+        },
+        {
+          "client_id": "271266845148-v34gkd1trcagct8lhksp0bj9k3lnfoga.apps.googleusercontent.com",
+          "client_type": 1,
+          "android_info": {
+            "package_name": "com.aistudio.orcaclient.nkpq",
+            "certificate_hash": "78aeebb107f47fc9ea25eca92f4d4f2fa049556f"
+          }
+        },
+        {
+          "client_id": "271266845148-51o47g45ah6a6r6l0tepmr4ff90nbh7v.apps.googleusercontent.com",
+          "client_type": 3
+        }
+      ],
+      "api_key": [
+        {
+          "current_key": "AIzaSyCwYedDwfNGq8HhgCiBRkDIS-CrnmpQIW0"
+        }
+      ],
+      "services": {
+        "appinvite_service": {
+          "other_platform_oauth_client": [
+            {
+              "client_id": "271266845148-51o47g45ah6a6r6l0tepmr4ff90nbh7v.apps.googleusercontent.com",
+              "client_type": 3
+            }
+          ]
+        }
+      }
+    }
+  ],
+  "configuration_version": "1"
+}

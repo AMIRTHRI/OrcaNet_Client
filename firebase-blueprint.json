@@ -1,0 +1,380 @@
+{
+  "entities": {
+    "UserAccount": {
+      "title": "UserAccount",
+      "description": "Private user account metadata for OrcaNet cloud backup and sync.",
+      "type": "object",
+      "properties": {
+        "userId": {
+          "type": "string",
+          "description": "Firebase Auth UID of the owning user."
+        },
+        "displayName": {
+          "type": "string",
+          "description": "Display name from Google Sign-In."
+        },
+        "email": {
+          "type": "string",
+          "description": "Lowercase user email address (private to owner and verified admin)."
+        },
+        "lastSyncedAt": {
+          "type": "string",
+          "format": "date-time",
+          "description": "Server timestamp of the last manual or automatic cloud sync."
+        },
+        "createdAt": {
+          "type": "string",
+          "format": "date-time",
+          "description": "Server timestamp written via FieldValue.serverTimestamp() at account creation."
+        },
+        "updatedAt": {
+          "type": "string",
+          "format": "date-time",
+          "description": "Server timestamp written via FieldValue.serverTimestamp() on account updates."
+        }
+      },
+      "required": ["userId", "displayName", "createdAt", "updatedAt"]
+    },
+    "CloudProfile": {
+      "title": "CloudProfile",
+      "description": "A user's cloud-synced or admin-assigned Xray/VPN server configuration.",
+      "type": "object",
+      "properties": {
+        "userId": {
+          "type": "string",
+          "description": "Firebase Auth UID of the owning user."
+        },
+        "name": {
+          "type": "string",
+          "description": "Display label for the server node."
+        },
+        "serverAddress": {
+          "type": "string",
+          "description": "Server hostname or IP address."
+        },
+        "serverPort": {
+          "type": "integer",
+          "description": "Server port (1-65535)."
+        },
+        "protocol": {
+          "type": "string",
+          "description": "Proxy protocol identifier."
+        },
+        "transport": {
+          "type": "string",
+          "description": "Transport layer type."
+        },
+        "security": {
+          "type": "string",
+          "description": "TLS/REALITY/NONE security mode."
+        },
+        "rawShareLink": {
+          "type": "string",
+          "description": "Original share URI or JSON config for lossless cross-device restoration."
+        },
+        "subscriptionId": {
+          "type": "string",
+          "description": "Optional associated subscription ID."
+        },
+        "favorite": {
+          "type": "boolean",
+          "description": "Whether the server is starred as favorite."
+        },
+        "countryCode": {
+          "type": "string",
+          "description": "Two-letter country code."
+        },
+        "sortOrder": {
+          "type": "integer",
+          "description": "Display sort index."
+        },
+        "createdAt": {
+          "type": "string",
+          "format": "date-time",
+          "description": "Server creation timestamp written via FieldValue.serverTimestamp()."
+        },
+        "updatedAt": {
+          "type": "string",
+          "format": "date-time",
+          "description": "Last update timestamp written via FieldValue.serverTimestamp()."
+        }
+      },
+      "required": [
+        "userId",
+        "name",
+        "serverAddress",
+        "serverPort",
+        "protocol",
+        "transport",
+        "security",
+        "rawShareLink",
+        "favorite",
+        "countryCode",
+        "sortOrder",
+        "createdAt",
+        "updatedAt"
+      ]
+    },
+    "CloudSubscription": {
+      "title": "CloudSubscription",
+      "description": "A user's cloud-synced or admin-assigned subscription URL.",
+      "type": "object",
+      "properties": {
+        "userId": {
+          "type": "string",
+          "description": "Firebase Auth UID of the owning user."
+        },
+        "name": {
+          "type": "string",
+          "description": "Subscription display title."
+        },
+        "url": {
+          "type": "string",
+          "description": "Remote subscription feed URL."
+        },
+        "enabled": {
+          "type": "boolean",
+          "description": "Whether this subscription is active."
+        },
+        "autoUpdate": {
+          "type": "boolean",
+          "description": "Whether background updates are enabled."
+        },
+        "createdAt": {
+          "type": "string",
+          "format": "date-time",
+          "description": "Server creation timestamp written via FieldValue.serverTimestamp()."
+        },
+        "updatedAt": {
+          "type": "string",
+          "format": "date-time",
+          "description": "Last update timestamp written via FieldValue.serverTimestamp()."
+        }
+      },
+      "required": [
+        "userId",
+        "name",
+        "url",
+        "enabled",
+        "autoUpdate",
+        "createdAt",
+        "updatedAt"
+      ]
+    },
+    "EmailGrant": {
+      "title": "EmailGrant",
+      "description": "Admin-issued server or subscription grant addressed to a user's verified Google email (works before or after signup).",
+      "type": "object",
+      "properties": {
+        "targetEmail": {
+          "type": "string",
+          "description": "Lowercase Google email address of the intended recipient."
+        },
+        "grantType": {
+          "type": "string",
+          "enum": ["PROFILE", "SUBSCRIPTION"],
+          "description": "Whether the grant is a proxy server URI/JSON or a subscription feed URL."
+        },
+        "title": {
+          "type": "string",
+          "description": "Human-readable name of the server or subscription."
+        },
+        "payload": {
+          "type": "string",
+          "description": "Raw share URI (vless://, vmess://, etc.) or subscription URL."
+        },
+        "createdByUid": {
+          "type": "string",
+          "description": "UID of the admin who issued the grant."
+        },
+        "createdByEmail": {
+          "type": "string",
+          "description": "Email of the admin who issued the grant."
+        },
+        "claimedByUid": {
+          "type": "string",
+          "description": "Optional UID of the user who claimed the grant."
+        },
+        "claimed": {
+          "type": "boolean",
+          "description": "Whether the grant has been claimed into the recipient's account."
+        },
+        "createdAt": {
+          "type": "string",
+          "format": "date-time",
+          "description": "Creation timestamp written via FieldValue.serverTimestamp()."
+        },
+        "updatedAt": {
+          "type": "string",
+          "format": "date-time",
+          "description": "Last update timestamp written via FieldValue.serverTimestamp()."
+        }
+      },
+      "required": [
+        "targetEmail",
+        "grantType",
+        "title",
+        "payload",
+        "createdByUid",
+        "createdByEmail",
+        "claimed",
+        "createdAt",
+        "updatedAt"
+      ]
+    },
+    "AdminRecord": {
+      "title": "AdminRecord",
+      "description": "Server-managed administrator membership marker.",
+      "type": "object",
+      "properties": {
+        "role": {
+          "type": "string",
+          "description": "Admin role label."
+        }
+      },
+      "required": ["role"]
+    },
+    "AdminEmailRecord": {
+      "title": "AdminEmailRecord",
+      "description": "Delegated admin Google email allowlist entry managed by verified admins.",
+      "type": "object",
+      "properties": {
+        "email": {
+          "type": "string",
+          "description": "Lowercase verified Google email address granted admin access."
+        },
+        "role": {
+          "type": "string",
+          "description": "Admin role label (e.g. ADMIN)."
+        },
+        "addedByUid": {
+          "type": "string",
+          "description": "Firebase Auth UID of the admin who added this email."
+        },
+        "addedByEmail": {
+          "type": "string",
+          "description": "Email of the admin who added this email."
+        },
+        "createdAt": {
+          "type": "string",
+          "format": "date-time"
+        },
+        "updatedAt": {
+          "type": "string",
+          "format": "date-time"
+        }
+      },
+      "required": ["email", "role", "addedByUid", "addedByEmail", "createdAt", "updatedAt"]
+    },
+    "LicenseRecord": {
+      "title": "LicenseRecord",
+      "description": "Admin-issued access license code redeemable with device-limit enforcement.",
+      "type": "object",
+      "properties": {
+        "code": { "type": "string", "description": "Short redemption license code (ORCA-XXXX-XXXX)." },
+        "title": { "type": "string", "description": "Display plan name." },
+        "grantType": { "type": "string", "enum": ["SUBSCRIPTION", "PROFILE"] },
+        "payload": { "type": "string", "description": "Subscription URL or proxy config link." },
+        "panelId": { "type": "string", "description": "Associated VPN panel identifier." },
+        "panelName": { "type": "string", "description": "Associated VPN panel label." },
+        "panelType": { "type": "string", "description": "Panel engine type (PASARGUARD, MARZBAN, REBECCA, SANAEI_3XUI, ALIREZA_XUI, YOUPANEL)." },
+        "panelUsername": { "type": "string", "description": "Username on the origin VPN panel." },
+        "trafficLimitBytes": { "type": "integer", "description": "Traffic quota in bytes (0 = unlimited)." },
+        "durationDays": { "type": "integer", "description": "Plan duration in days (0 = unlimited)." },
+        "expireAtMs": { "type": "integer", "description": "Expiration timestamp in epoch millis (0 = unlimited)." },
+        "maxDevices": { "type": "integer", "description": "Max concurrent devices allowed (0 = unlimited)." },
+        "boundDeviceIds": { "type": "array", "items": { "type": "string" } },
+        "claimedByUids": { "type": "array", "items": { "type": "string" } },
+        "revoked": { "type": "boolean" },
+        "createdByUid": { "type": "string" },
+        "createdByEmail": { "type": "string" },
+        "createdAt": { "type": "string", "format": "date-time" },
+        "updatedAt": { "type": "string", "format": "date-time" }
+      },
+      "required": [
+        "code",
+        "title",
+        "grantType",
+        "payload",
+        "trafficLimitBytes",
+        "durationDays",
+        "expireAtMs",
+        "maxDevices",
+        "boundDeviceIds",
+        "claimedByUids",
+        "revoked",
+        "createdByUid",
+        "createdAt",
+        "updatedAt"
+      ]
+    },
+    "AdminPanelConfig": {
+      "title": "AdminPanelConfig",
+      "description": "Admin-only saved VPN management panel endpoint metadata.",
+      "type": "object",
+      "properties": {
+        "name": { "type": "string" },
+        "panelType": { "type": "string" },
+        "baseUrl": { "type": "string" },
+        "authMode": { "type": "string" },
+        "username": { "type": "string" },
+        "secret": { "type": "string" },
+        "notes": { "type": "string" },
+        "createdAt": { "type": "string", "format": "date-time" },
+        "updatedAt": { "type": "string", "format": "date-time" }
+      },
+      "required": ["name", "panelType", "baseUrl", "authMode", "createdAt", "updatedAt"]
+    },
+    "AdminBotSettings": {
+      "title": "AdminBotSettings",
+      "description": "Admin-only Telegram bot integration configuration.",
+      "type": "object",
+      "properties": {
+        "botToken": { "type": "string" },
+        "adminChatIds": { "type": "string" },
+        "autoPollingEnabled": { "type": "boolean" },
+        "notifyOnProvision": { "type": "boolean" },
+        "updatedAt": { "type": "string", "format": "date-time" }
+      },
+      "required": ["autoPollingEnabled", "notifyOnProvision", "updatedAt"]
+    }
+  },
+  "firestore": {
+    "/admins/{adminUid}": {
+      "schema": { "$ref": "#/entities/AdminRecord" },
+      "description": "Server-managed admin allowlist."
+    },
+    "/admin_emails/{adminEmail}": {
+      "schema": { "$ref": "#/entities/AdminEmailRecord" },
+      "description": "Delegated admin Google email allowlist."
+    },
+    "/users/{userId}": {
+      "schema": { "$ref": "#/entities/UserAccount" },
+      "description": "Private cloud sync profile document per authenticated user."
+    },
+    "/users/{userId}/synced_profiles/{profileId}": {
+      "schema": { "$ref": "#/entities/CloudProfile" },
+      "description": "User-scoped Xray/VPN server profiles synced to Firestore."
+    },
+    "/users/{userId}/synced_subscriptions/{subId}": {
+      "schema": { "$ref": "#/entities/CloudSubscription" },
+      "description": "User-scoped VPN subscription links synced to Firestore."
+    },
+    "/email_grants/{grantId}": {
+      "schema": { "$ref": "#/entities/EmailGrant" },
+      "description": "Email-addressed server and subscription grants provisioned by the admin."
+    },
+    "/licenses/{licenseId}": {
+      "schema": { "$ref": "#/entities/LicenseRecord" },
+      "description": "Admin-issued redemption license keys with device limits."
+    },
+    "/admin_panels/{panelId}": {
+      "schema": { "$ref": "#/entities/AdminPanelConfig" },
+      "description": "Admin-only connected VPN panel definitions."
+    },
+    "/admin_settings/{settingId}": {
+      "schema": { "$ref": "#/entities/AdminBotSettings" },
+      "description": "Admin-only Telegram bot & automation settings."
+    }
+  }
+}

@@ -1,0 +1,6 @@
+{
+  "name": "OrcaNet",
+  "description": "Fast, secure, next-generation VPN and proxy client with Liquid Glass UI and smart subscription routing.",
+  "requestFramePermissions": [],
+  "majorCapabilities": ["MAJOR_CAPABILITY_SERVER_SIDE_GEMINI_API"]
+}

@@ -1,0 +1,135 @@
+<resources>
+    <string name="app_name">OrcaNet</string>
+    <string name="app_tagline">Fast • Secure • Global VPN</string>
+
+    <!-- Navigation -->
+    <string name="nav_home">Home</string>
+    <string name="nav_servers">Servers</string>
+    <string name="nav_routing">Routing</string>
+    <string name="nav_tools">Tools</string>
+    <string name="nav_settings">Settings</string>
+
+    <!-- Connection Status -->
+    <string name="status_disconnected">Disconnected</string>
+    <string name="status_connecting">Connecting…</string>
+    <string name="status_connected">Protected</string>
+    <string name="status_reconnecting">Reconnecting…</string>
+    <string name="status_error">Connection Failed</string>
+
+    <!-- Home Actions & Labels -->
+    <string name="action_connect">Tap to Connect</string>
+    <string name="action_disconnect">Disconnect</string>
+    <string name="active_server">Active Node</string>
+    <string name="select_server">Select a server to connect</string>
+    <string name="quick_test">Test Latency</string>
+    <string name="auto_select_best">Auto Select Best</string>
+    <string name="live_speed">Live Throughput</string>
+    <string name="speed_up">Up</string>
+    <string name="speed_down">Down</string>
+    <string name="stat_session_traffic">Session Data</string>
+    <string name="stat_duration">Duration</string>
+    <string name="real_delay">Real Delay</string>
+    <string name="tcp_ping">TCP Ping</string>
+
+    <!-- Servers -->
+    <string name="tab_all">All</string>
+    <string name="tab_favorites">Favorites</string>
+    <string name="tab_subscriptions">Subscriptions</string>
+    <string name="action_test_all">Test All</string>
+    <string name="action_add">Add Profile</string>
+    <string name="action_import_clip">Import from Clipboard</string>
+    <string name="action_scan_qr">Scan QR Code</string>
+    <string name="action_manual_config">Manual Setup</string>
+    <string name="search_servers">Search nodes, countries, protocols…</string>
+    <string name="filter_all">All Protocols</string>
+    <string name="no_servers_found">No servers found</string>
+    <string name="no_servers_hint">Add a subscription URL or import share links (vless, vmess, trojan, ss)</string>
+
+    <!-- Routing -->
+    <string name="routing_mode">Routing Mode</string>
+    <string name="route_global">Proxy All (Global)</string>
+    <string name="route_bypass_lan">Bypass LAN</string>
+    <string name="route_bypass_iran">Bypass Iran &amp; LAN</string>
+    <string name="route_custom">Custom Rules</string>
+    <string name="geo_data">GeoIP &amp; GeoSite Assets</string>
+    <string name="per_app_proxy">Per-App Proxy (Split Tunnel)</string>
+
+    <!-- Settings -->
+    <string name="pref_category_engine">Proxy Engine</string>
+    <string name="pref_core_type">Core Backend</string>
+    <string name="pref_core_desc">Xray-core (recommended) / sing-box</string>
+    <string name="pref_category_interface">Appearance &amp; Language</string>
+    <string name="pref_language">Language</string>
+    <string name="pref_language_en">English</string>
+    <string name="pref_language_fa">فارسی (Persian)</string>
+    <string name="pref_glass_effect">Liquid Glass Effects</string>
+    <string name="pref_glass_desc">Dynamic blur, neon glows and liquid morphs</string>
+    <string name="pref_category_vpn">VPN &amp; Network</string>
+    <string name="pref_kill_switch">Strict Kill-Switch</string>
+    <string name="pref_auto_reconnect">Auto-Reconnect on Failover</string>
+    <string name="pref_category_about">About Orca</string>
+    <string name="pref_version">Version 2.0.0 (Xray-core v26.11.9)</string>
+    <string name="pref_privacy_notice">Zero analytics, zero tracking, 100% on-device</string>
+
+    <!-- Tools -->
+    <string name="tools_speedtest">Speed Test</string>
+    <string name="tools_ip_check">IP &amp; Leak Inspector</string>
+    <string name="tools_logs">Core Log Console</string>
+    <string name="tools_backup">Backup &amp; Restore</string>
+    <string name="tools_clear_logs">Clear Logs</string>
+    <string name="tools_copy_logs">Copy Logs</string>
+    <string name="tools_dns_settings">Custom DNS Settings</string>
+    <string name="tools_core_test">Core Self-Test</string>
+    <string name="core_test_title">Xray Core Self-Test</string>
+
+    <!-- Speed Test Dialog -->
+    <string name="speedtest_title">Network Speed Benchmark</string>
+    <string name="speedtest_start">Start Benchmark</string>
+    <string name="speedtest_testing">Benchmarking…</string>
+    <string name="speedtest_ping">Ping</string>
+    <string name="speedtest_jitter">Jitter</string>
+    <string name="speedtest_download">Download</string>
+    <string name="speedtest_upload">Upload</string>
+    <string name="speedtest_complete">Test Completed</string>
+
+    <!-- IP & Leak Inspector -->
+    <string name="ip_inspector_title">IP &amp; Privacy Shield Inspector</string>
+    <string name="ip_scan_now">Scan Privacy Shields</string>
+    <string name="ip_public_ip">Outbound IP</string>
+    <string name="ip_country_isp">Location &amp; ISP</string>
+    <string name="ip_webrtc_status">WebRTC Shield</string>
+    <string name="ip_dns_status">DNS Leak Shield</string>
+    <string name="ip_status_safe">Protected &amp; Encrypted</string>
+
+    <!-- Backup & Restore -->
+    <string name="backup_title">Backup &amp; Restore Configs</string>
+    <string name="backup_export">Export to Clipboard</string>
+    <string name="backup_import">Restore from Text</string>
+    <string name="backup_copied">All profiles exported to clipboard!</string>
+    <string name="backup_success">Successfully restored configs!</string>
+
+    <!-- Split Tunneling & DNS -->
+    <string name="split_tunnel_title">Per-App Split Tunneling</string>
+    <string name="split_tunnel_desc">Select which apps bypass or route through the VPN tunnel</string>
+    <string name="dns_dialog_title">Select DNS Provider</string>
+
+    <!-- Advanced Features (Failover, Anti-DPI, Diagnostic Radar, Multi-Hop) -->
+    <string name="pref_auto_failover">Smart Auto-Failover</string>
+    <string name="pref_auto_failover_desc">Automatically probe standby nodes and switch on timeout or high latency</string>
+    <string name="anti_dpi_title">Anti-DPI Fragment &amp; uTLS</string>
+    <string name="anti_dpi_desc">TCP/TLS packet fragmentation and browser fingerprint spoofing</string>
+    <string name="multi_hop_title">Multi-Hop Proxy Chain</string>
+    <string name="multi_hop_desc">Chain traffic through an intermediate Relay node before Exit</string>
+    <string name="radar_title">Network &amp; Leak Diagnostic Radar</string>
+    <string name="error_banner_title">Tunnel Connection Error</string>
+    <string name="warning_handshake_title">Tunnel Active • Proxy Unreachable</string>
+    <string name="action_view_logs">View Logs</string>
+    <string name="action_retry">Retry</string>
+    <string name="action_dismiss">Dismiss</string>
+
+    <!-- App Launcher Shortcuts -->
+    <string name="shortcut_quick_connect_short">Quick Connect</string>
+    <string name="shortcut_quick_connect_long">Connect to active OrcaNet node</string>
+    <string name="shortcut_auto_best_short">Auto Best</string>
+    <string name="shortcut_auto_best_long">Connect to lowest-latency node</string>
+</resources>
