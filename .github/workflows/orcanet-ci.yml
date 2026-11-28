@@ -1,0 +1,123 @@
+name: OrcaNet Android CI
+
+on:
+  push:
+    branches: [main, master]
+    tags: ["v*"]
+    workflow_dispatch:
+    inputs:
+      build_debug:
+        description: Build the installable Debug APK
+        type: boolean
+        default: true
+      run_tests:
+        description: Run unit and Robolectric tests
+        type: boolean
+        default: true
+
+permissions:
+  contents: read
+
+concurrency:
+  group: orcanet-ci-${{ github.ref }}
+  cancel-in-progress: true
+
+jobs:
+  build-debug:
+    name: Build installable Debug APK
+    if: ${{ github.event_name != 'workflow_dispatch' || inputs.build_debug }}
+    runs-on: ubuntu-latest
+    timeout-minutes: 50
+    steps:
+      - name: Checkout
+        uses: actions/checkout@v4
+
+      - name: Set up JDK 21
+        uses: actions/setup-java@v4
+        with:
+          distribution: temurin
+          java-version: "21"
+
+      - name: Set up Android SDK
+        uses: android-actions/setup-android@v3
+
+      - name: Install Android SDK 36.1
+        run: sdkmanager --install "platforms;android-36.1" "build-tools;36.0.0" "platform-tools"
+
+      - name: Ensure Gradle launcher is executable
+        run: chmod +x ./gradlew ./scripts/gradle-retry.sh
+
+      - name: Bootstrap checksum-verified Gradle Wrapper
+        run: ./gradlew --bootstrap-only
+
+      - name: Prepare optional environment
+        run: |
+          if [ ! -f .env ] && [ -f .env.example ]; then
+            cp .env.example .env
+          fi
+
+      - name: Build Debug APK
+        run: ./scripts/gradle-retry.sh :app:assembleDebug
+
+      - name: Verify APK exists and is non-empty
+        run: |
+          APK="$(find app/build/outputs/apk/debug -maxdepth 1 -type f -name '*.apk' -print -quit)"
+          test -n "$APK"
+          test -s "$APK"
+          echo "APK_PATH=$APK" >> "$GITHUB_ENV"
+          ls -lh "$APK"
+
+      - name: Upload Debug APK
+        uses: actions/upload-artifact@v4
+        with:
+          name: OrcaNet-debug-apk-${{ github.run_number }}
+          path: app/build/outputs/apk/debug/*.apk
+          if-no-files-found: error
+          retention-days: 30
+
+  unit-tests:
+    name: Unit and Robolectric tests
+    if: ${{ github.event_name != 'workflow_dispatch' || inputs.run_tests }}
+    runs-on: ubuntu-latest
+    timeout-minutes: 60
+    steps:
+      - name: Checkout
+        uses: actions/checkout@v4
+
+      - name: Set up JDK 21
+        uses: actions/setup-java@v4
+        with:
+          distribution: temurin
+          java-version: "21"
+
+      - name: Set up Android SDK
+        uses: android-actions/setup-android@v3
+
+      - name: Install Android SDK 36.1
+        run: sdkmanager --install "platforms;android-36.1" "build-tools;36.0.0" "platform-tools"
+
+      - name: Ensure Gradle launcher is executable
+        run: chmod +x ./gradlew ./scripts/gradle-retry.sh
+
+      - name: Bootstrap checksum-verified Gradle Wrapper
+        run: ./gradlew --bootstrap-only
+
+      - name: Prepare optional environment
+        run: |
+          if [ ! -f .env ] && [ -f .env.example ]; then
+            cp .env.example .env
+          fi
+
+      - name: Run unit and Robolectric tests
+        run: ./scripts/gradle-retry.sh :app:testDebugUnitTest
+
+      - name: Upload test reports
+        if: always() && !cancelled()
+        uses: actions/upload-artifact@v4
+        with:
+          name: OrcaNet-test-reports-${{ github.run_number }}
+          path: |
+            app/build/reports/tests/testDebugUnitTest/
+            app/build/test-results/testDebugUnitTest/
+          if-no-files-found: ignore
+          retention-days: 30

@@ -1,0 +1,32 @@
+name: OrcaNet Workflow Validation
+
+on:
+  push:
+    branches: [main, master, "fix/**"]
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+jobs:
+  validate:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - name: Validate workflow YAML syntax
+        run: |
+          python - <<'PY'
+          from pathlib import Path
+          import yaml
+          files = sorted(Path(".github/workflows").glob("orcanet-*.yml"))
+          if not files:
+              raise SystemExit("No OrcaNet workflow files found")
+          for path in files:
+              with path.open(encoding="utf-8") as handle:
+                  yaml.safe_load(handle)
+              print(f"YAML OK: {path}")
+          PY
+      - name: Validate shell scripts
+        run: |
+          bash -n scripts/gradle-retry.sh
+          sh -n gradlew
