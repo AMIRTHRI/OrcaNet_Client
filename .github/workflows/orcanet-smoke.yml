@@ -1,0 +1,19 @@
+name: OrcaNet Actions Smoke Test
+
+on:
+  push:
+    branches: ["fix/**"]
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+jobs:
+  smoke:
+    runs-on: ubuntu-latest
+    steps:
+      - name: Confirm runner starts
+        run: |
+          echo "GitHub Actions runner started successfully."
+          echo "Runner OS: $RUNNER_OS"
+          echo "Workflow ref: $GITHUB_REF"
