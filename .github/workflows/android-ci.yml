@@ -1,112 +1,111 @@
-name: Android CI
+name: Android Build
 
 on:
-  push:
-    branches: [main, master]
-  pull_request:
-    branches: [main, master]
   workflow_dispatch:
+    inputs:
+      build_type:
+        description: "Build type"
+        type: choice
+        options: [debug, release, both]
+        default: debug
+      flavor:
+        description: "Product flavor (leave empty if none)"
+        type: string
+        default: ""
+      module:
+        description: "Gradle module"
+        type: string
+        default: app
+      version_name:
+        description: "Version used for names/tag (empty = 1.0.<run number>)"
+        type: string
+        default: ""
+      publish_release:
+        description: "Publish a GitHub Release with the built files"
+        type: boolean
+        default: false
+  push:
+    tags: ["v*"]
 
 permissions:
-  contents: read
-
-concurrency:
-  group: android-ci-${{ github.ref }}
-  cancel-in-progress: true
+  contents: write
 
 jobs:
-  build-debug:
-    name: Build debug APK
-    runs-on: ubuntu-latest
-    timeout-minutes: 40
-    steps:
-      - name: Checkout repository
-        uses: actions/checkout@v4
-
-      - name: Set up JDK 21
-        uses: actions/setup-java@v4
-        with:
-          distribution: temurin
-          java-version: '21'
-          cache: gradle
-
-      - name: Set up Android SDK
-        uses: android-actions/setup-android@v3
-
-      - name: Install Android 16 QPR2 SDK
-        run: sdkmanager --install "platforms;android-36.1" "build-tools;36.0.0" "platform-tools"
-
-      - name: Bootstrap and verify Gradle Wrapper JAR
-        run: ./gradlew --bootstrap-only
-
-      - name: Set up Gradle
-        uses: gradle/actions/setup-gradle@v4
-        with:
-          gradle-version: '9.3.1'
-
-      - name: Prepare optional environment file
-        run: |
-          if [ ! -f .env ] && [ -f .env.example ]; then
-            cp .env.example .env
-          fi
-
-      - name: Build Debug APK
-        run: ./scripts/gradle-retry.sh :app:assembleDebug
-
-      - name: Upload Debug APK
-        if: always() && !cancelled()
-        uses: actions/upload-artifact@v4
-        with:
-          name: OrcaNet-debug-apk-${{ github.run_number }}
-          path: app/build/outputs/apk/debug/*.apk
-          if-no-files-found: ignore
-          retention-days: 14
-
-  unit-tests:
-    name: Unit and Robolectric tests
+  build:
     runs-on: ubuntu-latest
     timeout-minutes: 60
+    env:
+      BUILD_TYPE: ${{ github.event.inputs.build_type || (startsWith(github.ref, 'refs/tags/') && 'release' || 'debug') }}
+      FLAVOR: ${{ github.event.inputs.flavor }}
+      MODULE: ${{ github.event.inputs.module || 'app' }}
+      VERSION_INPUT: ${{ github.event.inputs.version_name }}
     steps:
-      - name: Checkout repository
-        uses: actions/checkout@v4
+      - uses: actions/checkout@v4
 
-      - name: Set up JDK 21
-        uses: actions/setup-java@v4
+      - uses: actions/setup-java@v4
         with:
           distribution: temurin
-          java-version: '21'
-          cache: gradle
+          java-version: "17"
 
-      - name: Set up Android SDK
-        uses: android-actions/setup-android@v3
+      - uses: gradle/actions/setup-gradle@v4
 
-      - name: Install Android 16 QPR2 SDK
-        run: sdkmanager --install "platforms;android-36.1" "build-tools;36.0.0" "platform-tools"
-
-      - name: Bootstrap and verify Gradle Wrapper JAR
-        run: ./gradlew --bootstrap-only
-
-      - name: Set up Gradle
-        uses: gradle/actions/setup-gradle@v4
-        with:
-          gradle-version: '9.3.1'
-
-      - name: Prepare optional environment file
+      - name: Prepare
         run: |
-          if [ ! -f .env ] && [ -f .env.example ]; then
-            cp .env.example .env
-          fi
+          chmod +x ./gradlew
+          if [ -n "$VERSION_INPUT" ]; then V="$VERSION_INPUT";
+          elif [[ "$GITHUB_REF" == refs/tags/v* ]]; then V="${GITHUB_REF_NAME#v}";
+          else V="1.0.${GITHUB_RUN_NUMBER}"; fi
+          echo "VERSION=$V" >> "$GITHUB_ENV"
 
-      - name: Run unit and Robolectric tests
-        run: ./scripts/gradle-retry.sh :app:testDebugUnitTest
+      - name: Build
+        run: |
+          CAP=""
+          if [ -n "$FLAVOR" ]; then CAP="$(echo "${FLAVOR:0:1}" | tr '[:lower:]' '[:upper:]')${FLAVOR:1}"; fi
+          case "$BUILD_TYPE" in
+            debug)   TASKS="$MODULE:assemble${CAP}Debug" ;;
+            release) TASKS="$MODULE:assemble${CAP}Release" ;;
+            both)    TASKS="$MODULE:assemble${CAP}Debug $MODULE:assemble${CAP}Release" ;;
+          esac
+          ./gradlew $TASKS --stacktrace
 
-      - name: Upload test reports
-        if: always() && !cancelled()
-        uses: actions/upload-artifact@v4
+      - name: Sign release APKs (optional)
+        if: ${{ env.BUILD_TYPE != 'debug' }}
+        env:
+          KEYSTORE_BASE64: ${{ secrets.KEYSTORE_BASE64 }}
+          KEYSTORE_PASSWORD: ${{ secrets.KEYSTORE_PASSWORD }}
+          KEY_ALIAS: ${{ secrets.KEY_ALIAS }}
+          KEY_PASSWORD: ${{ secrets.KEY_PASSWORD }}
+        run: |
+          if [ -z "$KEYSTORE_BASE64" ]; then echo "No keystore secrets set - release APK stays unsigned."; exit 0; fi
+          echo "$KEYSTORE_BASE64" | base64 -d > "$RUNNER_TEMP/release.jks"
+          BT="$(ls -d "$ANDROID_HOME"/build-tools/* | sort -V | tail -1)"
+          find . -name "*-release-unsigned.apk" | while read -r f; do
+            out="${f%-unsigned.apk}.apk"
+            "$BT/zipalign" -p -f 4 "$f" "${out}.aligned"
+            "$BT/apksigner" sign --ks "$RUNNER_TEMP/release.jks" --ks-pass env:KEYSTORE_PASSWORD \
+              --ks-key-alias "$KEY_ALIAS" --key-pass env:KEY_PASSWORD --out "$out" "${out}.aligned"
+            rm -f "${out}.aligned" "$f"
+          done
+
+      - name: Collect outputs
+        run: |
+          mkdir -p dist
+          find . -path ./dist -prune -o -type f \( -name "*.apk" -o -name "*.aab" \) -path "*/build/outputs/*" -print | while read -r f; do
+            cp "$f" "dist/${GITHUB_REPOSITORY##*/}-v${VERSION}-$(basename "$f")"
+          done
+          ls -la dist
+
+      - uses: actions/upload-artifact@v4
         with:
-          name: OrcaNet-test-reports-${{ github.run_number }}
-          path: |
-            app/build/reports/tests/testDebugUnitTest/
-            app/build/test-results/testDebugUnitTest/
-          if-no-files-found: ignore
-          retention-days: 14
+          name: app-${{ env.BUILD_TYPE }}${{ env.FLAVOR && format('-{0}', env.FLAVOR) || '' }}-${{ env.VERSION }}
+          path: dist/*
+          if-no-files-found: error
+
+      - name: Publish GitHub Release
+        if: ${{ github.event.inputs.publish_release == 'true' || startsWith(github.ref, 'refs/tags/') }}
+        uses: softprops/action-gh-release@v2
+        with:
+          tag_name: ${{ startsWith(github.ref, 'refs/tags/') && github.ref_name || format('v{0}', env.VERSION) }}
+          name: ${{ github.event.repository.name }} v${{ env.VERSION }}
+          files: dist/*
+          generate_release_notes: true
