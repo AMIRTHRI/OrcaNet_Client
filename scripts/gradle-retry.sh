@@ -1,6 +1,6 @@
 #!/usr/bin/env bash
-# Retry only dependency/repository/network failures. Compilation and test assertion failures
-# fail immediately so CI never disguises a real code regression as a transient network issue.
+# Retry transient dependency/repository/network failures with bounded exponential backoff.
+# Compilation errors and test assertion failures fail immediately.
 set -uo pipefail
 
 ROOT_DIR="$(cd "$(dirname "${BASH_SOURCE[0]}")/.." && pwd)"
@@ -11,7 +11,9 @@ if [[ $# -eq 0 ]]; then
   exit 2
 fi
 
-for attempt in 1 2 3; do
+MAX_ATTEMPTS="${GRADLE_RETRY_MAX_ATTEMPTS:-5}"
+
+for attempt in $(seq 1 "$MAX_ATTEMPTS"); do
   gradle_args=(--no-daemon --stacktrace --max-workers=2)
   if [[ "$attempt" -gt 1 ]]; then
     gradle_args+=(--refresh-dependencies)
@@ -32,12 +34,13 @@ for attempt in 1 2 3; do
     exit "$status"
   fi
 
-  if [[ "$attempt" -eq 3 ]]; then
-    echo "ERROR: Dependency/network failure persisted after 3 attempts." >&2
+  if [[ "$attempt" -eq "$MAX_ATTEMPTS" ]]; then
+    echo "ERROR: Dependency/network failure persisted after ${MAX_ATTEMPTS} attempts." >&2
     rm -f "$LOG_FILE"
     exit "$status"
   fi
 
-  echo "Detected a transient dependency/network failure; retrying (${attempt}/3) with refreshed dependencies..." >&2
-  sleep $((attempt * 10))
+  delay=$((15 * attempt))
+  echo "Detected a transient dependency/network failure; retrying (${attempt}/${MAX_ATTEMPTS}) in ${delay}s with refreshed dependencies..." >&2
+  sleep "$delay"
 done
