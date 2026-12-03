@@ -213,15 +213,17 @@ jobs:
             echo "Unexpected APK package: $PACKAGE_NAME" >&2
             exit 1
           fi
+          OAUTH_MATCH=true
           if ! jq -r '[.client[].oauth_client[]? | select(.client_type == 1) | .android_info.certificate_hash] | map(ascii_downcase) | unique | .[]' app/google-services.json | grep -Fxq "$SIGNER_SHA1"; then
-            echo "Release signer SHA-1 ($SIGNER_SHA1) is not registered in app/google-services.json; Google Sign-In could fail for this Release." >&2
-            exit 1
+            OAUTH_MATCH=false
+            echo "::warning::Release signer SHA-1 ($SIGNER_SHA1) is not registered in app/google-services.json; Google Sign-In may not work until this fingerprint is added to Firebase."
           fi
           SHA256="$(sha256sum "$APK" | awk '{print $1}')"
           SIZE="$(stat -c '%s' "$APK")"
           echo "sha1=$SIGNER_SHA1" >> "$GITHUB_OUTPUT"
           echo "sha256=$SHA256" >> "$GITHUB_OUTPUT"
           echo "size=$SIZE" >> "$GITHUB_OUTPUT"
+          echo "oauth_match=$OAUTH_MATCH" >> "$GITHUB_OUTPUT"
           {
             echo "## Signed Release APK verified"
             echo "- Package: `$PACKAGE_NAME`"
@@ -229,7 +231,13 @@ jobs:
             echo "- Release signer SHA-1: `$SIGNER_SHA1`"
             echo "- SHA-256: `$SHA256`"
             echo "- Size: $SIZE bytes"
-            echo "- APK signature, zip alignment, package identity and Firebase Android OAuth certificate match: passed"
+            echo "- APK signature, zip alignment and package identity: passed"
+            if [[ "$OAUTH_MATCH" == true ]]; then
+              echo "- Firebase Android OAuth certificate match: passed"
+            else
+              echo "- Firebase Android OAuth certificate match: pending; GitHub Release will be marked as a pre-release"
+              echo "- Register SHA-1 `$SIGNER_SHA1` in Firebase Android app settings and download a fresh google-services.json to enable Google Sign-In for this signing key."
+            fi
           } >> "$GITHUB_STEP_SUMMARY"
       - uses: actions/upload-artifact@ea165f8d65b6e75b540449e92b4886f43607fa02
         with:
@@ -245,6 +253,7 @@ jobs:
           tag_name: v4.0.${{ github.run_number }}
           name: OrcaNet v4.0.${{ github.run_number }}
           target_commitish: ${{ github.sha }}
+          prerelease: ${{ steps.verify.outputs.oauth_match != 'true' }}
           generate_release_notes: true
           fail_on_unmatched_files: true
           files: |
