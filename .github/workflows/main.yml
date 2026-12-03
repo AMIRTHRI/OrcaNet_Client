@@ -253,6 +253,7 @@ jobs:
           tag_name: v4.0.${{ github.run_number }}
           name: OrcaNet v4.0.${{ github.run_number }}
           target_commitish: ${{ github.sha }}
+          draft: true
           prerelease: ${{ steps.verify.outputs.oauth_match != 'true' }}
           generate_release_notes: true
           fail_on_unmatched_files: true
@@ -261,6 +262,11 @@ jobs:
             app/build/outputs/bundle/release/app-release.aab
         env:
           GITHUB_TOKEN: ${{ secrets.GITHUB_TOKEN }}
+      - name: Publish uploaded Release
+        shell: bash
+        env:
+          GH_TOKEN: ${{ secrets.GITHUB_TOKEN }}
+        run: gh release edit "v4.0.$GITHUB_RUN_NUMBER" --draft=false
       - name: Remove temporary signing key
         if: always()
         run: rm -f "${KEYSTORE_PATH:-$RUNNER_TEMP/orcanet-upload-key.jks}"
