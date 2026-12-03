@@ -38,10 +38,16 @@ class ProxyConnectionViewModelTest {
     @Before
     fun setup() {
         Dispatchers.setMain(testDispatcher)
+        // VpnController is a process-wide singleton; reset its status before each test
+        // so a late Robolectric service callback cannot start the periodic monitor.
+        VpnController.updateStatus(ConnectionStatus.Disconnected)
+        VpnController.updateError(null)
     }
 
     @After
     fun tearDown() {
+        VpnController.updateStatus(ConnectionStatus.Disconnected)
+        VpnController.updateError(null)
         Dispatchers.resetMain()
     }
 
