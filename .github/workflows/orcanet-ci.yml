@@ -1,5 +1,4 @@
 name: OrcaNet Android CI
-uses: actions/checkout@11bd71901bbe5b1630ceea73d27597364c9af683
 on:
   push:
     branches: [main, master]
@@ -30,16 +29,16 @@ jobs:
     timeout-minutes: 50
     steps:
       - name: Checkout
-        uses: actions/checkout@v4
+        uses: actions/checkout@11d5960a326750d5838078e36cf38b85af677262
 
       - name: Set up JDK 21
-        uses: actions/setup-java@v4
+        uses: actions/setup-java@cf277c60eb25467037889841efdb72551f06f6c3
         with:
           distribution: temurin
           java-version: "21"
 
       - name: Set up Android SDK
-        uses: android-actions/setup-android@v3
+        uses: android-actions/setup-android@9fc6c4e9069bf8d3d10b2204b1fb8f6ef7065407
 
       - name: Install Android SDK 36.1
         run: sdkmanager --install "platforms;android-36.1" "build-tools;36.0.0" "platform-tools"
@@ -68,7 +67,7 @@ jobs:
           ls -lh "$APK"
 
       - name: Upload Debug APK
-        uses: actions/upload-artifact@v4
+        uses: actions/upload-artifact@ea165f8d65b6e75b540449e92b4886f43607fa02
         with:
           name: OrcaNet-debug-apk-${{ github.run_number }}
           path: app/build/outputs/apk/debug/*.apk
@@ -82,16 +81,16 @@ jobs:
     timeout-minutes: 60
     steps:
       - name: Checkout
-        uses: actions/checkout@v4
+        uses: actions/checkout@11d5960a326750d5838078e36cf38b85af677262
 
       - name: Set up JDK 21
-        uses: actions/setup-java@v4
+        uses: actions/setup-java@cf277c60eb25467037889841efdb72551f06f6c3
         with:
           distribution: temurin
           java-version: "21"
 
       - name: Set up Android SDK
-        uses: android-actions/setup-android@v3
+        uses: android-actions/setup-android@9fc6c4e9069bf8d3d10b2204b1fb8f6ef7065407
 
       - name: Install Android SDK 36.1
         run: sdkmanager --install "platforms;android-36.1" "build-tools;36.0.0" "platform-tools"
@@ -113,7 +112,7 @@ jobs:
 
       - name: Upload test reports
         if: always() && !cancelled()
-        uses: actions/upload-artifact@v4
+        uses: actions/upload-artifact@ea165f8d65b6e75b540449e92b4886f43607fa02
         with:
           name: OrcaNet-test-reports-${{ github.run_number }}
           path: |

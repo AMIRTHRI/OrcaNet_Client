@@ -1,5 +1,4 @@
 name: OrcaNet Workflow Validation
-uses: actions/checkout@11bd71901bbe5b1630ceea73d27597364c9af683
 on:
   push:
     branches: [main, master, "fix/**"]
@@ -12,7 +11,7 @@ jobs:
   validate:
     runs-on: ubuntu-latest
     steps:
-      - uses: actions/checkout@v4
+      - uses: actions/checkout@11d5960a326750d5838078e36cf38b85af677262
       - name: Validate workflow YAML syntax
         run: |
           python - <<'PY'
