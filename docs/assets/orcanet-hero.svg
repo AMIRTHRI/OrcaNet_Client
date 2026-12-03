@@ -1,0 +1,42 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="1600" height="680" viewBox="0 0 1600 680" role="img" aria-labelledby="title desc">
+<title id="title">OrcaNet global network artwork</title><desc id="desc">A futuristic orca moves through luminous digital ocean waves in front of a connected globe, symbolizing flexible VPN connectivity.</desc>
+<defs>
+ <linearGradient id="bg" x1="0" y1="0" x2="1" y2="1"><stop stop-color="#061426"/><stop offset=".55" stop-color="#091c36"/><stop offset="1" stop-color="#17133b"/></linearGradient>
+ <radialGradient id="halo"><stop stop-color="#00d9ff" stop-opacity=".32"/><stop offset="1" stop-color="#00d9ff" stop-opacity="0"/></radialGradient>
+ <linearGradient id="whale" x1="0" y1="0" x2="1" y2="1"><stop stop-color="#345477"/><stop offset=".35" stop-color="#0a1b31"/><stop offset="1" stop-color="#020814"/></linearGradient>
+ <linearGradient id="cyan" x1="0" y1="0" x2="1" y2="0"><stop stop-color="#00e5ff"/><stop offset=".55" stop-color="#24b9ff"/><stop offset="1" stop-color="#8b72ff"/></linearGradient>
+ <filter id="glow" x="-50%" y="-50%" width="200%" height="200%"><feGaussianBlur stdDeviation="10" result="blur"/><feMerge><feMergeNode in="blur"/><feMergeNode in="SourceGraphic"/></feMerge></filter>
+</defs>
+<rect width="1600" height="680" rx="32" fill="url(#bg)"/>
+<circle cx="1100" cy="270" r="380" fill="url(#halo)"/>
+<g opacity=".55" fill="none" stroke="#1e8dc5">
+ <circle cx="1100" cy="260" r="245" stroke-width="2"/><ellipse cx="1100" cy="260" rx="112" ry="245" stroke-width="1.5"/><ellipse cx="1100" cy="260" rx="200" ry="245" stroke-width="1.5"/><ellipse cx="1100" cy="260" rx="245" ry="95" stroke-width="1.5"/><ellipse cx="1100" cy="260" rx="245" ry="170" stroke-width="1.5"/>
+ <path d="M855 260H1345M1100 15V505" stroke-width="1" opacity=".5"/>
+</g>
+<g fill="#45dcff" filter="url(#glow)">
+ <circle cx="918" cy="102" r="5"/><circle cx="1040" cy="39" r="4"/><circle cx="1268" cy="116" r="5"/><circle cx="1328" cy="249" r="4"/><circle cx="1242" cy="405" r="5"/><circle cx="1044" cy="468" r="4"/><circle cx="897" cy="364" r="4"/><circle cx="1120" cy="213" r="5"/>
+</g>
+<g fill="none" stroke="url(#cyan)" stroke-width="2.5" opacity=".8"><path d="M918 102L1040 39L1268 116L1328 249L1242 405L1044 468L897 364L918 102"/><path d="M918 102L1120 213L1268 116M897 364L1120 213L1328 249M1044 468L1120 213"/></g>
+<g transform="translate(160 112)">
+ <path d="M62 274C82 163 193 89 333 105C420 115 502 164 517 235C527 287 489 337 434 346C389 353 360 335 324 312C286 287 248 288 208 319C169 349 126 397 87 378C53 361 49 317 62 274Z" fill="url(#whale)" stroke="#62eaff" stroke-width="5"/>
+ <path d="M286 120L345 26L389 129C355 117 321 115 286 120Z" fill="#08162a" stroke="#55dff7" stroke-width="4"/>
+ <path d="M67 268C24 245 2 214 12 183C56 194 93 221 120 260C99 270 81 272 67 268Z" fill="#0a2038" stroke="#53dff6" stroke-width="4"/>
+ <path d="M399 170C447 157 490 181 504 217C471 244 436 243 399 219C389 200 389 183 399 170Z" fill="#ecfaff"/>
+ <path d="M340 283C385 319 445 322 490 294C471 349 419 376 363 357C338 348 315 332 303 310C317 304 329 294 340 283Z" fill="#eafaff"/>
+ <path d="M268 319C289 359 310 391 334 418C292 419 253 392 236 353Z" fill="#101e36" stroke="#42d6f5" stroke-width="3"/>
+ <circle cx="468" cy="203" r="8" fill="#061225"/>
+ <path d="M120 379C205 351 287 359 355 394C409 422 473 421 535 390" fill="none" stroke="url(#cyan)" stroke-width="9" stroke-linecap="round" filter="url(#glow)"/>
+</g>
+<g fill="none" stroke="url(#cyan)" stroke-linecap="round" filter="url(#glow)">
+ <path d="M0 548C150 506 275 512 410 556S690 612 835 558S1124 496 1290 542S1475 572 1600 530" stroke-width="5"/>
+ <path d="M0 594C168 559 287 569 435 606S690 650 848 606S1130 550 1295 590S1472 621 1600 584" stroke-width="3" opacity=".8"/>
+ <path d="M0 636C190 610 330 620 467 647S728 676 894 644S1178 607 1325 635S1490 650 1600 635" stroke-width="2" opacity=".55"/>
+</g>
+<g font-family="Arial,sans-serif">
+ <text x="90" y="82" fill="#f4fbff" font-size="34" font-weight="700" letter-spacing="8">ORCANET</text>
+ <text x="92" y="122" fill="#9cc0df" font-size="17" letter-spacing="4">ADVANCED ANDROID VPN CLIENT</text>
+ <rect x="92" y="151" width="192" height="4" rx="2" fill="url(#cyan)"/>
+ <text x="92" y="478" fill="#f4fbff" font-size="36" font-weight="700">Connect without limits.</text>
+ <text x="94" y="518" fill="#a9c8e2" font-size="20">OrcaNet servers · Your own compatible VPN profiles</text>
+</g>
+</svg>
