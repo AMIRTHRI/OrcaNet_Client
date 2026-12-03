@@ -22,7 +22,7 @@
 </div>
 
 <p align="center">
-  <img src="docs/assets/orcanet-hero.webp" alt="OrcaNet — an orca moving through a glowing global network" width="100%" />
+  <img src="docs/assets/orcanet-hero.svg" alt="OrcaNet — an orca moving through a glowing global network" width="100%" />
 </p>
 
 ---
