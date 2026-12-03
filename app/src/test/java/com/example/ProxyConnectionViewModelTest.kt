@@ -6,6 +6,9 @@ import com.example.service.VpnController
 import com.example.ui.components.ConnectionStatus
 import com.example.ui.viewmodel.ProxyConnectionUiState
 import com.example.ui.viewmodel.ProxyConnectionViewModel
+import androidx.lifecycle.ViewModel
+import androidx.lifecycle.ViewModelProvider
+import androidx.lifecycle.ViewModelStore
 import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.ExperimentalCoroutinesApi
 import kotlinx.coroutines.launch
@@ -34,9 +37,24 @@ import org.robolectric.annotation.Config
 class ProxyConnectionViewModelTest {
 
     private val testDispatcher = StandardTestDispatcher()
+    private lateinit var viewModelStore: ViewModelStore
+
+    private fun newViewModel(): ProxyConnectionViewModel {
+        val factory = object : ViewModelProvider.Factory {
+            override fun <T : ViewModel> create(modelClass: Class<T>): T {
+                if (!modelClass.isAssignableFrom(ProxyConnectionViewModel::class.java)) {
+                    throw IllegalArgumentException("Unknown ViewModel class: ${modelClass.name}")
+                }
+                @Suppress("UNCHECKED_CAST")
+                return ProxyConnectionViewModel(ioDispatcher = testDispatcher) as T
+            }
+        }
+        return ViewModelProvider(viewModelStore, factory)[ProxyConnectionViewModel::class.java]
+    }
 
     @Before
     fun setup() {
+        viewModelStore = ViewModelStore()
         Dispatchers.setMain(testDispatcher)
         // VpnController is a process-wide singleton; reset its status before each test
         // so a late Robolectric service callback cannot start the periodic monitor.
@@ -46,6 +64,8 @@ class ProxyConnectionViewModelTest {
 
     @After
     fun tearDown() {
+        // Cancel ViewModel scopes and periodic jobs before the next Robolectric test.
+        viewModelStore.clear()
         VpnController.updateStatus(ConnectionStatus.Disconnected)
         VpnController.updateError(null)
         Dispatchers.resetMain()
@@ -53,7 +73,7 @@ class ProxyConnectionViewModelTest {
 
     @Test
     fun testInitialUiState() {
-        val viewModel = ProxyConnectionViewModel()
+        val viewModel = newViewModel()
         val state = viewModel.uiState.value
 
         assertFalse(state.isConnected)
@@ -82,7 +102,9 @@ class ProxyConnectionViewModelTest {
     @Test
     fun testConnectAndDisconnect() = runTest {
         val context = RuntimeEnvironment.getApplication()
-        val viewModel = ProxyConnectionViewModel()
+        val viewModel = newViewModel()
+        // Avoid advancing an endless periodic monitor in this deterministic unit test.
+        viewModel.setPeriodicLatencyCheckEnabled(false)
 
         val sampleProfile = Profile(
             id = "node_vm_1",
@@ -118,7 +140,7 @@ class ProxyConnectionViewModelTest {
             } catch (_: Exception) {}
         }.start()
 
-        val viewModel = ProxyConnectionViewModel(ioDispatcher = testDispatcher)
+        val viewModel = newViewModel()
 
         val targetProfile = Profile(
             id = "node_test_lat",
@@ -141,7 +163,7 @@ class ProxyConnectionViewModelTest {
 
     @Test
     fun testTogglePeriodicLatencyMonitoring() {
-        val viewModel = ProxyConnectionViewModel()
+        val viewModel = newViewModel()
 
         assertTrue(viewModel.isPeriodicLatencyCheckEnabled.value)
         viewModel.setPeriodicLatencyCheckEnabled(false)
@@ -160,7 +182,7 @@ class ProxyConnectionViewModelTest {
             } catch (_: Exception) {}
         }.start()
 
-        val viewModel = ProxyConnectionViewModel(ioDispatcher = testDispatcher)
+        val viewModel = newViewModel()
         assertTrue(viewModel.isAutoFailoverEnabled.value)
         assertEquals(100, viewModel.connectionHealthScore.value)
 
@@ -198,7 +220,7 @@ class ProxyConnectionViewModelTest {
 
     @Test
     fun testVpnControllerErrorPropagationAndClearError() = runTest(testDispatcher) {
-        val viewModel = ProxyConnectionViewModel(ioDispatcher = testDispatcher)
+        val viewModel = newViewModel()
         val collectJob = backgroundScope.launch(UnconfinedTestDispatcher(testScheduler)) {
             viewModel.uiState.collect {}
         }
@@ -220,7 +242,7 @@ class ProxyConnectionViewModelTest {
 
     @Test
     fun testAutoFailoverThresholdAndCooldownGuard() = runTest(testDispatcher) {
-        val viewModel = ProxyConnectionViewModel(ioDispatcher = testDispatcher)
+        val viewModel = newViewModel()
         viewModel.setPeriodicLatencyCheckEnabled(false)
         val active = Profile(
             id = "active_1",
