@@ -353,6 +353,8 @@ class ShareLinkParserTest {
         assertNotNull(ssObfs)
         assertEquals("cdn.obfs.org", ssObfs?.host)
         assertEquals("/fast", ssObfs?.path)
-        assertTrue(ssObfs?.rawShareLink?.contains("headerType=http") == true)
+        // Preserve the imported SIP002 URI verbatim; obfs parameters are parsed
+        // into host/path above and are not rewritten into unrelated KCP fields.
+        assertTrue(ssObfs?.rawShareLink?.contains("plugin=obfs-local") == true)
     }
 }
