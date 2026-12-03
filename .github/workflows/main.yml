@@ -7,7 +7,7 @@ on:
   workflow_dispatch:
 
 permissions:
-  contents: read
+  contents: write
 
 concurrency:
   group: orcanet-ci-${{ github.ref }}
@@ -119,19 +119,20 @@ jobs:
           STORE_PASSWORD: ${{ secrets.STORE_PASSWORD }}
           KEY_PASSWORD: ${{ secrets.KEY_PASSWORD }}
         run: |
+          set -euo pipefail
           if [[ -n "${RELEASE_KEYSTORE_BASE64:-}" && -n "${STORE_PASSWORD:-}" && -n "${KEY_PASSWORD:-}" ]]; then
-            echo "ready=true" >> "$GITHUB_OUTPUT"
-            echo "Release signing secrets are configured." >> "$GITHUB_STEP_SUMMARY"
+            printf '%s\n' "ready=true" >> "$GITHUB_OUTPUT"
+            printf '%s\n' "Release signing secrets are configured." >> "$GITHUB_STEP_SUMMARY"
           else
-            echo "ready=false" >> "$GITHUB_OUTPUT"
+            printf '%s\n' "ready=false" >> "$GITHUB_OUTPUT"
             {
-              echo "## Release build skipped"
-              echo "Configure these repository Actions secrets to enable a signed Release build:"
-              echo "- `RELEASE_KEYSTORE_BASE64`"
-              echo "- `STORE_PASSWORD`"
-              echo "- `KEY_PASSWORD`"
-              echo ""
-              echo "No unsigned or debug-signed APK will be presented as a production Release."
+              printf '%s\n' "## Release build skipped"
+              printf '%s\n' "Configure these repository Actions secrets to enable a signed Release build:"
+              printf '%s\n' "- RELEASE_KEYSTORE_BASE64"
+              printf '%s\n' "- STORE_PASSWORD"
+              printf '%s\n' "- KEY_PASSWORD"
+              printf '%s\n' ""
+              printf '%s\n' "No unsigned or debug-signed APK will be presented as a production Release."
             } >> "$GITHUB_STEP_SUMMARY"
             echo "::warning::Release signing secrets are incomplete; signed Release build will be skipped."
           fi
@@ -185,7 +186,7 @@ jobs:
           if [ ! -f .env ] && [ -f .env.example ]; then cp .env.example .env; fi
       - name: Assemble signed Release APK
         run: |
-          ./scripts/gradle-retry.sh :app:assembleRelease \
+          ./scripts/gradle-retry.sh :app:assembleRelease :app:bundleRelease \
             -PorcaVersionCode="$GITHUB_RUN_NUMBER" \
             -PorcaVersionName="4.0.$GITHUB_RUN_NUMBER"
       - name: Verify APK signature, package and Firebase OAuth certificate
@@ -195,6 +196,9 @@ jobs:
           set -euo pipefail
           APK="app/build/outputs/apk/release/app-release.apk"
           test -s "$APK"
+          AAB="app/build/outputs/bundle/release/app-release.aab"
+          test -s "$AAB"
+          jarsigner -verify "$AAB" >/dev/null
           BUILD_TOOLS="${ANDROID_HOME}/build-tools/36.0.0"
           "$BUILD_TOOLS/apksigner" verify --verbose --print-certs "$APK" > "$RUNNER_TEMP/apk-signature.txt"
           SIGNER_SHA1="$(awk -F': ' '/certificate SHA-1 digest/ {print tolower($2); exit}' "$RUNNER_TEMP/apk-signature.txt")"
@@ -230,9 +234,24 @@ jobs:
       - uses: actions/upload-artifact@ea165f8d65b6e75b540449e92b4886f43607fa02
         with:
           name: OrcaNet-release-${{ github.run_number }}
-          path: app/build/outputs/apk/release/app-release.apk
+          path: |
+            app/build/outputs/apk/release/app-release.apk
+            app/build/outputs/bundle/release/app-release.aab
           if-no-files-found: error
           retention-days: 30
+      - name: Publish GitHub Release
+        uses: softprops/action-gh-release@3bb12739c298aeb8a4eeaf626c5b8d85266b0e65
+        with:
+          tag_name: v4.0.${{ github.run_number }}
+          name: OrcaNet v4.0.${{ github.run_number }}
+          target_commitish: ${{ github.sha }}
+          generate_release_notes: true
+          fail_on_unmatched_files: true
+          files: |
+            app/build/outputs/apk/release/app-release.apk
+            app/build/outputs/bundle/release/app-release.aab
+        env:
+          GITHUB_TOKEN: ${{ secrets.GITHUB_TOKEN }}
       - name: Remove temporary signing key
         if: always()
         run: rm -f "${KEYSTORE_PATH:-$RUNNER_TEMP/orcanet-upload-key.jks}"
